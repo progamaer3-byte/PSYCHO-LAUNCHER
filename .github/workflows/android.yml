@@ -1,11 +1,10 @@
-
 name: Build PSYCHO LAUNCHER APK
 
 on:
   workflow_dispatch:
   push:
     paths:
-      - 'PSYCHO-LAUNCHER-0.1.0-SOURCE.zip'
+      - 'PSYCHO-LAUNCHER-0.1.1-UI-REFRESH-SOURCE.zip'
       - '.github/workflows/android.yml'
 
 jobs:
@@ -27,7 +26,7 @@ jobs:
 
       - name: Extract source
         run: |
-          unzip -q PSYCHO-LAUNCHER-0.1.0-SOURCE.zip -d source
+          unzip -q PSYCHO-LAUNCHER-0.1.1-UI-REFRESH-SOURCE.zip -d source
 
       - name: Build APK
         working-directory: source
