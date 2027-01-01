@@ -1,11 +1,10 @@
-
 name: Build PSYCHO LAUNCHER APK
 
 on:
   workflow_dispatch:
   push:
     paths:
-      - 'PSYCHO-LAUNCHER-0.1.5-BRAND-ELYBY-SOURCE.zip'
+      - 'PSYCHO-LAUNCHER-0.1.6-REFINED-UI-SOURCE.zip'
       - '.github/workflows/android.yml'
 
 jobs:
@@ -25,15 +24,15 @@ jobs:
 
       - uses: android-actions/setup-android@v4
 
-      - name: Extract source
-        run: unzip -q PSYCHO-LAUNCHER-0.1.5-BRAND-ELYBY-SOURCE.zip -d source
+      - name: Extract source archive
+        run: unzip -q PSYCHO-LAUNCHER-0.1.6-REFINED-UI-SOURCE.zip -d source
 
-      - name: Build APK
+      - name: Build debug APK
         working-directory: source
         run: gradle assembleDebug --no-daemon
 
       - uses: actions/upload-artifact@v4
         with:
-          name: PSYCHO-LAUNCHER-DEBUG-APK
+          name: PSYCHO-LAUNCHER-0.1.6-DEBUG-APK
           path: source/app/build/outputs/apk/debug/*.apk
           if-no-files-found: error
