@@ -50,14 +50,20 @@ jobs:
       - name: Install image processing dependency
         run: pip install Pillow
 
-      - name: Apply PSYCHO name and icon
+      - name: Apply PSYCHO branding
         run: |
           python - <<'PY'
           from PIL import Image
           from pathlib import Path
+          import re
 
           root = Path("engine/app_pojavlauncher/src/main/res")
-          logo = Image.open("branding/psycho_launcher_icon.png").convert("RGBA")
+          logo_path = Path("branding/psycho_launcher_icon.png")
+
+          if not logo_path.exists():
+              raise SystemExit("PSYCHO launcher logo not found")
+
+          logo = Image.open(logo_path).convert("RGBA")
 
           sizes = {
               "mipmap-mdpi": 48,
@@ -71,37 +77,65 @@ jobs:
               target = root / folder
               target.mkdir(parents=True, exist_ok=True)
 
-              icon = logo.resize((size, size), Image.Resampling.LANCZOS)
+              icon = logo.resize(
+                  (size, size),
+                  Image.Resampling.LANCZOS
+              )
 
               for name in (
                   "ic_launcher.webp",
                   "ic_launcher_round.webp",
                   "ic_launcher_foreground.webp"
               ):
-                  icon.save(target / name, "WEBP", quality=95, method=6)
+                  icon.save(
+                      target / name,
+                      "WEBP",
+                      quality=95,
+                      method=6
+                  )
 
           for name in ("ic_launcher.xml", "ic_launcher_round.xml"):
               path = root / "mipmap-anydpi-v26" / name
-              if path.exists():
-                  content = path.read_text()
-                  content = content.replace(
-                      '@mipmap/ic_launcher_background',
-                      '@android:color/black'
-                  )
-                  content = content.replace(
-                      '@mipmap/ic_launcher_foreground',
-                      '@mipmap/ic_launcher_foreground'
-                  )
-                  path.write_text(content)
 
-          print("PSYCHO launcher icons generated successfully.")
+              if path.exists():
+                  content = path.read_text(encoding="utf-8")
+                  content = content.replace(
+                      "@mipmap/ic_launcher_background",
+                      "@android:color/black"
+                  )
+                  path.write_text(content, encoding="utf-8")
+
+          strings_path = root / "values" / "strings.xml"
+          content = strings_path.read_text(encoding="utf-8")
+
+          for name in ("app_name", "app_short_name"):
+              pattern = (
+                  rf'(<string\s+name="{name}"[^>]*>)'
+                  rf'.*?'
+                  rf'(</string>)'
+              )
+
+              content, count = re.subn(
+                  pattern,
+                  rf'\g<1>PSYCHO LAUNCHER\g<2>',
+                  content,
+                  count=1
+              )
+
+              if count != 1:
+                  raise SystemExit(
+                      f"Could not update {name}: found {count} matches"
+                  )
+
+          strings_path.write_text(content, encoding="utf-8")
+
+          print("PSYCHO icon and both launcher names updated.")
           PY
 
-          sed -i 's/>Amethyst</>PSYCHO LAUNCHER</g' \
+      - name: Verify PSYCHO branding
+        run: |
+          grep -n -E 'app_name|app_short_name' \
             engine/app_pojavlauncher/src/main/res/values/strings.xml
-
-          sed -i 's/android:label="@string\/app_short_name"/android:label="@string\/app_name"/g' \
-            engine/app_pojavlauncher/src/main/AndroidManifest.xml
 
       - name: Set up Gradle
         uses: gradle/actions/setup-gradle@v4
