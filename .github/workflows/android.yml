@@ -1,5 +1,4 @@
-
-name: Build PSYCHO LAUNCHER 0.1.7 Engine Baseline
+name: Build PSYCHO LAUNCHER 0.1.7
 
 on:
   workflow_dispatch:
@@ -11,6 +10,7 @@ on:
 jobs:
   build-engine:
     runs-on: ubuntu-22.04
+
     steps:
       - name: Checkout PSYCHO LAUNCHER
         uses: actions/checkout@v4
@@ -45,6 +45,10 @@ jobs:
           branch: buildjre8
           name: jre8-pojav
 
+      - name: Apply PSYCHO app name
+        run: |
+          sed -i 's/>Amethyst</>PSYCHO LAUNCHER</' engine/app_pojavlauncher/src/main/res/values/strings.xml
+
       - name: Set up Gradle
         uses: gradle/actions/setup-gradle@v4
         with:
@@ -55,13 +59,13 @@ jobs:
         working-directory: engine
         run: bash scripts/languagelist_updater.sh
 
-      - name: Build engine debug APK
+      - name: Build PSYCHO LAUNCHER debug APK
         working-directory: engine
         run: gradle :app_pojavlauncher:assembleDebug --no-daemon
 
-      - name: Upload engine baseline APK
+      - name: Upload PSYCHO LAUNCHER APK
         uses: actions/upload-artifact@v4
         with:
-          name: PSYCHO-LAUNCHER-0.1.7-AMETHYST-ENGINE-BASELINE
+          name: PSYCHO-LAUNCHER-0.1.7-BRANDED-ENGINE-BASELINE
           path: engine/app_pojavlauncher/build/outputs/apk/debug/*.apk
           if-no-files-found: error
