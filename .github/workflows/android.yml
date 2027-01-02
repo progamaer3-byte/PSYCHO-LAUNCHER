@@ -16,6 +16,8 @@ jobs:
     steps:
       - name: Checkout PSYCHO LAUNCHER
         uses: actions/checkout@v4
+        with:
+          ref: engine-port-0.1.7
 
       - name: Checkout Amethyst engine source
         uses: actions/checkout@v4
