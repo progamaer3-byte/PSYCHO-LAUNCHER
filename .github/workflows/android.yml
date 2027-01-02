@@ -1,38 +1,67 @@
-name: Build PSYCHO LAUNCHER APK
+
+name: Build PSYCHO LAUNCHER 0.1.7 Engine Baseline
 
 on:
   workflow_dispatch:
   push:
     paths:
-      - 'PSYCHO-LAUNCHER-0.1.6-REFINED-UI-SOURCE.zip'
       - '.github/workflows/android.yml'
+      - 'ENGINE_PORT_0.1.7.md'
 
 jobs:
-  build:
-    runs-on: ubuntu-latest
+  build-engine:
+    runs-on: ubuntu-22.04
     steps:
-      - uses: actions/checkout@v4
+      - name: Checkout PSYCHO LAUNCHER
+        uses: actions/checkout@v4
 
-      - uses: actions/setup-java@v4
+      - name: Checkout Amethyst engine source
+        uses: actions/checkout@v4
+        with:
+          repository: AngelAuraMC/Amethyst-Android
+          ref: v3_openjdk
+          path: engine
+          submodules: recursive
+
+      - name: Set up JDK 21
+        uses: actions/setup-java@v4
         with:
           distribution: temurin
-          java-version: '17'
+          java-version: '21'
 
-      - uses: gradle/actions/setup-gradle@v4
+      - name: Set up Android SDK
+        uses: android-actions/setup-android@v4
+
+      - name: Install required Android NDK
+        run: sdkmanager "ndk;27.3.13750724"
+
+      - name: Download Amethyst Java runtime assets
+        uses: dawidd6/action-download-artifact@v9
         with:
-          gradle-version: '8.9'
+          workflow: build.yml
+          path: engine/app_pojavlauncher/src/main/assets/components/jre
+          workflow_conclusion: completed
+          repo: AngelAuraMC/angelauramc-openjdk-build
+          branch: buildjre8
+          name: jre8-pojav
 
-      - uses: android-actions/setup-android@v4
-
-      - name: Extract source archive
-        run: unzip -q PSYCHO-LAUNCHER-0.1.6-REFINED-UI-SOURCE.zip -d source
-
-      - name: Build debug APK
-        working-directory: source
-        run: gradle assembleDebug --no-daemon
-
-      - uses: actions/upload-artifact@v4
+      - name: Set up Gradle
+        uses: gradle/actions/setup-gradle@v4
         with:
-          name: PSYCHO-LAUNCHER-0.1.6-DEBUG-APK
-          path: source/app/build/outputs/apk/debug/*.apk
+          validate-wrappers: false
+          gradle-version: '9.6.1'
+
+      - name: Generate language list
+        working-directory: engine
+        run: bash scripts/languagelist_updater.sh
+
+      - name: Build engine debug APK
+        working-directory: engine
+        run: gradle :app_pojavlauncher:assembleDebug --no-daemon
+
+      - name: Upload engine baseline APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: PSYCHO-LAUNCHER-0.1.7-AMETHYST-ENGINE-BASELINE
+          path: engine/app_pojavlauncher/build/outputs/apk/debug/*.apk
           if-no-files-found: error
