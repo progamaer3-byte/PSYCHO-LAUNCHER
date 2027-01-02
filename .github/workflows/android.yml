@@ -1,3 +1,4 @@
+
 name: Build PSYCHO LAUNCHER 0.1.7
 
 on:
@@ -35,7 +36,7 @@ jobs:
       - name: Install required Android NDK
         run: sdkmanager "ndk;27.3.13750724"
 
-      - name: Download Amethyst Java runtime assets
+      - name: Download Java runtime assets
         uses: dawidd6/action-download-artifact@v9
         with:
           workflow: build.yml
@@ -45,9 +46,11 @@ jobs:
           branch: buildjre8
           name: jre8-pojav
 
-      - name: Apply PSYCHO app name
+      - name: Apply PSYCHO app branding
         run: |
-          sed -i 's/>Amethyst</>PSYCHO LAUNCHER</' engine/app_pojavlauncher/src/main/res/values/strings.xml
+          sed -i 's/>Amethyst</>PSYCHO LAUNCHER</g' engine/app_pojavlauncher/src/main/res/values/strings.xml
+
+          sed -i 's/android:label="@string\/app_short_name"/android:label="@string\/app_name"/g' engine/app_pojavlauncher/src/main/AndroidManifest.xml
 
       - name: Set up Gradle
         uses: gradle/actions/setup-gradle@v4
@@ -59,13 +62,13 @@ jobs:
         working-directory: engine
         run: bash scripts/languagelist_updater.sh
 
-      - name: Build PSYCHO LAUNCHER debug APK
+      - name: Build PSYCHO LAUNCHER APK
         working-directory: engine
         run: gradle :app_pojavlauncher:assembleDebug --no-daemon
 
       - name: Upload PSYCHO LAUNCHER APK
         uses: actions/upload-artifact@v4
         with:
-          name: PSYCHO-LAUNCHER-0.1.7-BRANDED-ENGINE-BASELINE
+          name: PSYCHO-LAUNCHER-0.1.7-BRANDED
           path: engine/app_pojavlauncher/build/outputs/apk/debug/*.apk
           if-no-files-found: error
