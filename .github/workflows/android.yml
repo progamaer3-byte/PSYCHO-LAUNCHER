@@ -1,3 +1,4 @@
+
 name: Build PSYCHO LAUNCHER 0.1.7
 
 on:
@@ -158,6 +159,11 @@ jobs:
 
           print("PSYCHO icon and launcher names updated.")
           PY
+
+      - name: Apply PSYCHO home screen layout
+        run: |
+          test -f branding/fragment_launcher.xml
+          install -D branding/fragment_launcher.xml engine/app_pojavlauncher/src/main/res/layout/fragment_launcher.xml
 
       - name: Verify PSYCHO branding
         run: |
